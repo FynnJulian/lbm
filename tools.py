@@ -1,36 +1,44 @@
 import numpy as np
 
 
-def init_velocity_set(velocity_set):
-    if velocity_set == "D2Q9":
-        # Define the D2Q9 velocity set
-        c = np.array([[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1],
-                      [1, 1], [-1, 1], [-1, -1], [1, -1]])
-        w = np.array([4/9] + [1/9]*4 + [1/36]*4)
-        return c, w
-    else:
-        raise ValueError("Unsupported velocity set: {}".format(velocity_set))
+def init_velocity_set(name):
+    """Return lattice velocities c (Q, 2) and weights w (Q,)."""
+    if name != "D2Q9":
+        raise ValueError(f"Unknown velocity set {name!r}, only 'D2Q9' is available")
+    c = np.array([[0, 0],
+                  [1, 0], [0, 1], [-1, 0], [0, -1],
+                  [1, 1], [-1, 1], [-1, -1], [1, -1]])
+    w = np.array([4/9] + [1/9] * 4 + [1/36] * 4)
+    return c, w
 
-def init_flow_field(Dimesions, c):
-    f = np.zeros((*Dimesions, len(c)))
-    for j,k in np.ndindex(Dimesions):
-        for i in range(len(c)):
-            # Initialize the flow field with zeros
-            f[j, k, i] = 0.0
+
+def init_flow_field(dims, c, w, rho0=1.0):
+    f = np.empty((*dims, len(c)))
+    f[:] = rho0 * w                     # equilibrium at rest
     return f
 
-def init_collision_operator(collision_operator):
-    if collision_operator == "BGK":
-        # Define the BGK collision operator
-        def bgk_collision(f, tau, c, w, u, cs, rho, dt):
-            feq = compute_equilibrium_distribution(f, c, w, u, cs, rho)
-            return f - (f - feq) * t / tau
-        return bgk_collision
-    else:
-        raise ValueError("Unsupported collision operator: {}".format(collision_operator))
-    
-def compute_equilibrium_distribution(f, c, w, u, cs, rho):
-    c = np.linalg.norm(c)
-    feq = w * rho * (1 + u * c / cs**2 + (u * c)**2 / (2 * cs**4) - (u * u) / (2 * cs**2))
-    return feq
 
+def compute_equilibrium(rho, u, c, w, cs2=1/3):
+    cu = c @ u                          # c_i · u for all i, shape (9,)
+    return w * rho * (1 + cu/cs2 + cu**2/(2*cs2**2) - (u @ u)/(2*cs2))
+
+
+def bgk_collision(f_node, tau, c, w, dt=1.0):
+    rho = f_node.sum()
+    u = (f_node @ c) / rho              # (9,) @ (9,2) -> (2,)
+    return f_node - dt/tau * (f_node - compute_equilibrium(rho, u, c, w))
+
+
+def init_collision_operator(name):
+    """Return the collision function selected in config.py."""
+    operators = {"BGK": bgk_collision}
+    if name not in operators:
+        raise ValueError(f"Unknown collision operator {name!r}, available: {list(operators)}")
+    return operators[name]
+
+
+def macroscopic(f, c):
+    """Density rho (nx, ny) and velocity u (nx, ny, 2) of the whole field."""
+    rho = f.sum(axis=-1)
+    u = (f @ c) / rho[..., None]
+    return rho, u
