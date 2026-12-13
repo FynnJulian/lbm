@@ -3,14 +3,14 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
 from tools import init_velocity_set, init_flow_field, init_collision_operator, macroscopic
-from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence
+from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence, advection_velocity
 
 
-def run_time_based_simulation(f, collide, c, w, tau, steps):
+def run_time_based_simulation(f, collide, c, w, tau, steps, u_adv):
     nx, ny, Q = f.shape
     for _ in range(steps):
         for x, y in np.ndindex(nx, ny):
-            f[x, y] = collide(f[x, y], tau, c, w)
+            f[x, y] = collide(f[x, y], tau, c, w, u_adv[x, y])
         f_new = np.empty_like(f)
         for x, y in np.ndindex(nx, ny):
             for i in range(Q):
@@ -46,7 +46,7 @@ if __name__ == "__main__":
 
 
     for _ in range(frames):
-        f = run_time_based_simulation(f, collide, c, w, tau, every)
+        f = run_time_based_simulation(f, collide, c, w, tau, every, advection_velocity)
         snaps.append(f.sum(axis=-1) / 3)        # p = cs^2 * rho
 
     fig, ax = plt.subplots()

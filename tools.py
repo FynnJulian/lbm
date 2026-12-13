@@ -1,5 +1,4 @@
 import numpy as np
-from config import advection_velocity
 
 
 def init_velocity_set(name):
@@ -19,7 +18,8 @@ def init_flow_field(dims, c, w, rho0=1.0):
     return f
 
 
-def bgk_collision(f_node, tau, c, w, dt=1.0, cs2=1/3):
+def bgk_collision(f_node, tau, c, w, u_node=None, dt=1.0, cs2=1/3):
+    # u_node is ignored: BGK computes its own velocity from f
     rho = f_node.sum()
     u = (f_node @ c) / rho
     cu = c @ u
@@ -27,11 +27,10 @@ def bgk_collision(f_node, tau, c, w, dt=1.0, cs2=1/3):
     return f_node - dt/tau * (f_node - feq)
 
 
-def ade_collision(f_node, tau, c, w, dt=1.0, cs2=1/3, u_node=advection_velocity):
-    u = np.array([u_node, 0])
-    rho = f_node.sum()
-    # = (f_node @ c) / rho 
-    cu = c @ u
+def ade_collision(f_node, tau, c, w, u_node, dt=1.0, cs2=1/3):
+    """ADE collision at one node; u_node = [u_x, u_y] is the prescribed advection velocity."""
+    rho = f_node.sum()                  # transported scalar (concentration)
+    cu = c @ u_node
     feq = w * rho * (1 + cu/cs2)
     return f_node - dt/tau * (f_node - feq)
 
