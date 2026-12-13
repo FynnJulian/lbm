@@ -13,9 +13,34 @@ def init_velocity_set(name):
     return c, w
 
 
-def init_flow_field(dims, c, w, rho0=1.0):
-    f = np.empty((*dims, len(c)))
-    f[:] = rho0 * w                     # equilibrium at rest
+def init_flow_field(dims, c, w, initial_conditon:str, rho0=1.0):
+    nx,ny = dims
+    f = np.empty((nx, ny, 9))
+    match initial_conditon.lower():
+        case "rest":
+            f = np.empty((*dims, len(c)))
+            f[:] = rho0 * w                     # equilibrium at rest
+        case "gaus":
+            for X, Y in np.ndindex(nx, ny):
+                r2 = (X - nx/2)**2 + (Y - ny/2)**2
+                rho = 1.0 + 0.05 * np.exp(-r2 / (2*3.0**2))
+                f[X, Y] = rho * w
+        case "sincos":
+            for X, Y in np.ndindex(nx,ny):
+                rho = np.sin(X-nx/2)*np.cos(Y-ny/2)+1
+                f[X,Y]=rho * w
+        case "sin":
+            for X, Y in np.ndindex(nx,ny):
+                 rho = np.sin(0.02*(X-nx/2))+1
+                 f[X,Y]=rho * w
+        case "singlewavex":
+            for X,Y in np.ndindex(nx,ny):
+                rho = 1 + np.exp(-5*(X-nx/2)**2/20)
+                f[X,Y]=rho*w
+        case "singlewavey":
+                    for X,Y in np.ndindex(nx,ny):
+                        rho = 1 + np.exp(-5*(Y-ny/2)**2/20)
+                        f[X,Y]=rho*w
     return f
 
 
@@ -49,3 +74,4 @@ def macroscopic(f, c):
     rho = f.sum(axis=-1)
     u = (f @ c) / rho[..., None]
     return rho, u
+

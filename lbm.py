@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
 from tools import init_velocity_set, init_flow_field, init_collision_operator, macroscopic
-from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence
+from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence, initial_condition
 
 
 def run_time_based_simulation(f, collide, c, w, tau, steps):
@@ -21,23 +21,12 @@ def run_time_based_simulation(f, collide, c, w, tau, steps):
 
 if __name__ == "__main__":
     c, w = init_velocity_set(velocity_set)
-    f = init_flow_field(Dimensions, c, w)
+    f = init_flow_field(Dimensions, c, w, initial_condition)
     nx, ny = Dimensions
     collide = init_collision_operator(collision_operator)
     frames, every = 100, 2
     snaps = []
     mass0 = f.sum()
-    
-    f = np.empty((nx, ny, 9))
-    for X, Y in np.ndindex(nx, ny):
-        r2 = (X - nx/2)**2 + (Y - ny/2)**2
-        rho = 1.0 + 0.05 * np.exp(-r2 / (2*3.0**2))
-        f[X, Y] = rho * w
-
-    for X, Y in np.ndindex(nx,ny):
-        rho = np.sin(X-nx/2)*np.cos(Y-ny/2)+1
-        f[X,Y]=rho * w
-
     
 
     if Convergence:
