@@ -89,6 +89,7 @@ def init_advection_field(name, dims, u_max=0.1):
         "shear": lambda: (np.where(Y <= ny/2, np.tanh((Y - ny/4)/d), np.tanh((3*ny/4 - Y)/d)),
                           np.zeros(dims)),
         "uniform": lambda: (np.ones(dims), np.zeros(dims)),
+        "converging": lambda: (nx/2 - X, ny/2 - Y),
     }
     if name not in flowfield:
         raise ValueError(f"Unknown flow field {name!r}, available: {list(flowfield)}")
