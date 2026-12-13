@@ -26,7 +26,7 @@ def bgk_collision(f_node, tau, c, w, dt=1.0, cs2=1/3):
     return f_node - dt/tau * (f_node - feq)
 
 
-def bgk_linear_collision(f_node, tau, c, w, dt=1.0, cs2=1/3, u_node):
+def ade_collision(f_node, tau, c, w, dt=1.0, cs2=1/3, u_node):
     rho = f_node.sum()
     u = (f_node @ c) / rho 
     cu = c @ u
@@ -36,7 +36,7 @@ def bgk_linear_collision(f_node, tau, c, w, dt=1.0, cs2=1/3, u_node):
 
 def init_collision_operator(name):
     """Return the collision function selected in config.py."""
-    operators = {"BGK": bgk_collision, "BGK-linear": bgk_linear_collision}
+    operators = {"BGK": bgk_collision, "ADE": ade_collision}
     if name not in operators:
         raise ValueError(f"Unknown collision operator {name!r}, available: {list(operators)}")
     return operators[name]

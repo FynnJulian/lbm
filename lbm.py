@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from tools import compute_equilibrium, init_velocity_set, init_flow_field, init_collision_operator, macroscopic
+from tools import init_velocity_set, init_flow_field, init_collision_operator, macroscopic
 from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence
 
 
