@@ -1,5 +1,6 @@
 velocity_set = "D2Q9"         # only one available
 collision_operator = "ADE"    # "BGK" or "ADE"
+initial_condition = "SingleWaveY"
 advection_field = "uniform"   # advection field type
 advection_max_velocity = 0.1
 

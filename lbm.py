@@ -3,7 +3,8 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
 from tools import init_velocity_set, init_flow_field, init_collision_operator, macroscopic, init_advection_field
-from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence, advection_field, advection_max_velocity
+from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence, advection_field, advection_max_velocity, initial_condition
+
 
 
 def run_time_based_simulation(f, collide, c, w, tau, steps, u):
@@ -21,7 +22,7 @@ def run_time_based_simulation(f, collide, c, w, tau, steps, u):
 
 if __name__ == "__main__":
     c, w = init_velocity_set(velocity_set)
-    f = init_flow_field(Dimensions, c, w)
+    f = init_flow_field(Dimensions, c, w, initial_condition)
     u = init_advection_field(advection_field, Dimensions, advection_max_velocity)
     nx, ny = Dimensions
     collide = init_collision_operator(collision_operator)
