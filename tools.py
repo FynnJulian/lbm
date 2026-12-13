@@ -26,7 +26,7 @@ def init_flow_field(dims, c, w, initial_conditon:str, rho0=1.0):
                 f[X, Y] = rho * w
         case "sincos":
             for X, Y in np.ndindex(nx,ny):
-                rho = np.sin(X-nx/2)*np.cos(Y-ny/2)+1
+                rho = np.sin(0.16*(X-nx/2))*np.cos(0.16*(Y-ny/2))+1.4
                 f[X,Y]=rho * w
         case "sin":
             for X, Y in np.ndindex(nx,ny):

@@ -1,7 +1,7 @@
 velocity_set = "D2Q9"         # only one available
 collision_operator = "ADE"    # "BGK" or "ADE"
-initial_condition = "SingleWaveY"
-advection_field = "uniform"   # advection field type
+initial_condition = "SinCos"
+advection_field = "swirl"   # advection field type
 advection_max_velocity = 0.1
 
 Dimensions = (50, 50)         # (nx, ny) lattice nodes
