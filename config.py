@@ -1,5 +1,6 @@
 velocity_set = "D2Q9"         # only one available
-collision_operator = "ADE"  # "BGK" or "ADE"
+collision_operator = "ADE"    # "BGK" or "ADE"
+advection_velocity = 0.1        # advection velocity 
 
 Dimensions = (50, 50)         # (nx, ny) lattice nodes
 tau = 0.8                     # BGK relaxation time, must be > 0.5

@@ -33,6 +33,11 @@ if __name__ == "__main__":
         r2 = (X - nx/2)**2 + (Y - ny/2)**2
         rho = 1.0 + 0.05 * np.exp(-r2 / (2*3.0**2))
         f[X, Y] = rho * w
+
+    for X, Y in np.ndindex(nx,ny):
+        rho = np.sin(X-nx/2)*np.cos(Y-ny/2)+1
+        f[X,Y]=rho * w
+
     
 
     if Convergence:

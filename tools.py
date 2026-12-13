@@ -1,4 +1,5 @@
 import numpy as np
+from config import advection_velocity
 
 
 def init_velocity_set(name):
@@ -26,9 +27,10 @@ def bgk_collision(f_node, tau, c, w, dt=1.0, cs2=1/3):
     return f_node - dt/tau * (f_node - feq)
 
 
-def ade_collision(f_node, tau, c, w, dt=1.0, cs2=1/3, u_node):
+def ade_collision(f_node, tau, c, w, dt=1.0, cs2=1/3, u_node=advection_velocity):
+    u = np.array([u_node, 0])
     rho = f_node.sum()
-    u = (f_node @ c) / rho 
+    # = (f_node @ c) / rho 
     cu = c @ u
     feq = w * rho * (1 + cu/cs2)
     return f_node - dt/tau * (f_node - feq)
