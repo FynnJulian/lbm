@@ -2,15 +2,16 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from tools import init_velocity_set, init_flow_field, init_collision_operator, macroscopic
-from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence, initial_condition
+from tools import init_velocity_set, init_flow_field, init_collision_operator, macroscopic, init_advection_field
+from config import velocity_set, collision_operator, Dimensions, tau, steps, Convergence, advection_field, advection_max_velocity, initial_condition
 
 
-def run_time_based_simulation(f, collide, c, w, tau, steps):
+
+def run_time_based_simulation(f, collide, c, w, tau, steps, u):
     nx, ny, Q = f.shape
     for _ in range(steps):
         for x, y in np.ndindex(nx, ny):
-            f[x, y] = collide(f[x, y], tau, c, w)
+            f[x, y] = collide(f[x, y], tau, c, w, u[x,y])
         f_new = np.empty_like(f)
         for x, y in np.ndindex(nx, ny):
             for i in range(Q):
@@ -22,11 +23,14 @@ def run_time_based_simulation(f, collide, c, w, tau, steps):
 if __name__ == "__main__":
     c, w = init_velocity_set(velocity_set)
     f = init_flow_field(Dimensions, c, w, initial_condition)
+    u = init_advection_field(advection_field, Dimensions, advection_max_velocity)
     nx, ny = Dimensions
     collide = init_collision_operator(collision_operator)
     frames, every = 100, 2
     snaps = []
     mass0 = f.sum()
+
+
     
 
     if Convergence:
@@ -35,7 +39,7 @@ if __name__ == "__main__":
 
 
     for _ in range(frames):
-        f = run_time_based_simulation(f, collide, c, w, tau, every)
+        f = run_time_based_simulation(f, collide, c, w, tau, every, u)
         snaps.append(f.sum(axis=-1) / 3)        # p = cs^2 * rho
 
     fig, ax = plt.subplots()
